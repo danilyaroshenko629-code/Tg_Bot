@@ -1,7 +1,10 @@
 import os
+from os.path import split
+
 import telebot
 from telebot import types
 from dotenv import load_dotenv
+from telebot.apihelper import send_message
 
 import omdb       # наш файл omdb.py
 import storage    # наш файл storage.py
@@ -14,16 +17,42 @@ bot = telebot.TeleBot(os.getenv("BOT_TOKEN"))
 def start(message):
     bot.send_message(
         message.chat.id,
-        "🎬 Я кіно-бот!\n/search — знайти фільм\n/list — мій список «Хочу подивитись»",
+        "🎬 Я кіно-бот!\n/search — знайти фільм\n/list — мій список «Хочу подивитись»"
     )
 
+@bot.message_handler(commands=["search"])
+def search(message):
+    msg = bot.send_message(message.chat.id,"Введіть назву філма")
+    bot.register_next_step_handler(msg,search_answer)
 
-# TODO Завдання 4: команда /search + register_next_step_handler
+
+def search_answer(message):
+    show_results(message.chat.id,message.text)
+
+
 
 
 def show_results(chat_id, title):
     """Шукає фільми і надсилає inline-кнопки з результатами."""
     # TODO Завдання 4: send_chat_action, omdb.search_movies, кнопки "movie_" + imdbID
+    markup = types.InlineKeyboardMarkup()
+    found_films= omdb.search_movies(title)
+    if found_films is not None:
+        for i in found_films:
+            text =  f"Title:{i["Title"]}, year: {i["Year"]}"
+            button = types.InlineKeyboardButton(text
+                                                ,callback_data="movier"+i["imdbID"])
+            markup.add(button)
+
+        bot.send_message(chat_id, "Movies:",reply_markup=markup)
+
+
+        print(found_films)
+
+
+    else:
+        bot.send_message(chat_id,"film is not found"
+                                 )
 
 
 def movie_text(movie):
