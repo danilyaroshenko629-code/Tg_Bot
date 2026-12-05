@@ -28,8 +28,6 @@ def search_movies(title):
     except (requests.RequestException,ValueError):
         return None
 
-    # TODO Завдання 1: зробити запит, перевірити data["Response"], повернути data["Search"]
-    # TODO Завдання 2: timeout=10 і try / except requests.RequestException
 
 
 def get_movie(imdb_id):
@@ -42,8 +40,6 @@ def get_movie(imdb_id):
 
     except(requests.RequestException,ValueError):
         return None
-    """Повертає словник з деталями фільму або None."""
-    # TODO Завдання 3: параметри "i" і "plot": "short"
 
 
 # Цей шматок працює, тільки якщо запустити САМЕ цей файл: python omdb.py
