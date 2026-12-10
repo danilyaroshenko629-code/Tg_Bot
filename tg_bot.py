@@ -32,6 +32,7 @@ def search_answer(message):
 
 
 
+
 def show_results(chat_id, title):
     """Шукає фільми і надсилає inline-кнопки з результатами."""
     # TODO Завдання 4: send_chat_action, omdb.search_movies, кнопки "movie_" + imdbID
@@ -54,10 +55,26 @@ def show_results(chat_id, title):
         bot.send_message(chat_id,"film is not found"
                                  )
 
+def any_call(call):
+    return True
+
+@bot.callback_query_handler(any_call)
+def on_inline_button(call):
+    info = omdb.get_movie(call.data)
+    bot.send_message(call.chat.id,info)
+
+
+
+
+
 
 def movie_text(movie):
     """Робить з словника OMDb гарний текст картки."""
     # TODO Завдання 5
+
+#@bot.message_handler(content_types=["text"])
+#def answer_on_text(message):
+#    bot.send_message(message.chat.id,"There is no Film with that name")
 
 
 # TODO Завдання 5: обробник кнопок "movie_" (картка з постером)
