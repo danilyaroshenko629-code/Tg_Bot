@@ -20,12 +20,13 @@ def start(message):
         "🎬 Я кіно-бот!\n/search — знайти фільм\n/list — мій список «Хочу подивитись»"
     )
 
-@bot.message_handler(commands=["search"])
-def search(message):
-    msg = bot.send_message(message.chat.id,"Введіть назву філма")
-    bot.register_next_step_handler(msg,search_answer)
+# @bot.message_handler(commands=["search"])
+# def search(message):
+#     msg = bot.send_message(message.chat.id,"Введіть назву філма")
+#     bot.register_next_step_handler(msg,search_answer)
 
 
+@bot.message_handler(content_types=["text"])
 def search_answer(message):
     show_results(message.chat.id,message.text)
 
@@ -42,7 +43,7 @@ def show_results(chat_id, title):
         for i in found_films:
             text =  f"Title:{i["Title"]}, year: {i["Year"]}"
             button = types.InlineKeyboardButton(text
-                                                ,callback_data="movier"+i["imdbID"])
+                                                ,callback_data="movie_"+i["imdbID"])
             markup.add(button)
 
         bot.send_message(chat_id, "Movies:",reply_markup=markup)
@@ -56,12 +57,25 @@ def show_results(chat_id, title):
                                  )
 
 def any_call(call):
-    return True
-
-@bot.callback_query_handler(any_call)
-def on_inline_button(call):
+    return call.data
+def is_movie_button(call):
+    return call.data.startswith("movie_")
+@bot.callback_query_handler(func=is_movie_button)
+def show_movie(call):
     info = omdb.get_movie(call.data)
-    bot.send_message(call.chat.id,info)
+    bot.send_chat_action(call.message.chat.id,"typing")
+    markup = types.InlineKeyboardMarkup()
+    movie = movie_text(info)
+    button = types.InlineKeyboardButton("seen",callback_data="save_"+ info["imdbID"])
+    markup.add(button)
+
+    if info["Poster"] != "N/A":
+        bot.send_photo(call.message.chat.id,info["Poster"],caption=movie,reply_markup=markup)
+        return
+
+
+
+    bot.send_message(call.message.chat.id,movie,reply_markup=markup)
 
 
 
@@ -70,11 +84,15 @@ def on_inline_button(call):
 
 def movie_text(movie):
     """Робить з словника OMDb гарний текст картки."""
-    # TODO Завдання 5
+    text = (f"Name:{movie["Title"]}({movie["Year"]})\n"
+            f"Imdb:{movie["imdbRating"]}")
+    return text
 
-#@bot.message_handler(content_types=["text"])
-#def answer_on_text(message):
-#    bot.send_message(message.chat.id,"There is no Film with that name")
+
+
+# @bot.message_handler(content_types=["text"])
+# def answer_on_text(message):
+#     bot.send_message(message.chat.id,"There is no Film with that name")
 
 
 # TODO Завдання 5: обробник кнопок "movie_" (картка з постером)

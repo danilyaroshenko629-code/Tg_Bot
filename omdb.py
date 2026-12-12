@@ -36,7 +36,7 @@ def get_movie(imdb_id):
        response = requests.get(BASE_URL,params,timeout=10)
        if response.status_code == 200:
            data = response.json()
-           return data["Plot"]
+           return data
 
     except(requests.RequestException,ValueError):
         return None
