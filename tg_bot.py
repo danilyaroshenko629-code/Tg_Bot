@@ -60,12 +60,18 @@ def any_call(call):
     return call.data
 def is_movie_button(call):
     return call.data.startswith("movie_")
+
+
 @bot.callback_query_handler(func=is_movie_button)
 def show_movie(call):
-    info = omdb.get_movie(call.data)
+
+    movie_id = call.data.replace("movie_", " ")
+    info = omdb.get_movie(movie_id)
+
     bot.send_chat_action(call.message.chat.id,"typing")
     markup = types.InlineKeyboardMarkup()
     movie = movie_text(info)
+    print(movie)
     button = types.InlineKeyboardButton("seen",callback_data="save_"+ info["imdbID"])
     markup.add(button)
 
@@ -77,8 +83,18 @@ def show_movie(call):
 
     bot.send_message(call.message.chat.id,movie,reply_markup=markup)
 
-
-
+def is_save_button(call):
+    return call.data.startswith("save_")
+@bot.callback_query_handler(func=is_save_button)
+def save_movie(call):
+    movie_id = call.data.replace("save_", "")
+    print("користувач відмітив фільм як 'дивився'",movie_id )
+    try :
+        data = omdb.get_movie(movie_id)
+        print("save_button_movie, data:", data)
+        storage.add_movie(call.message.chat.id, movie_id, data["Title"])
+    except:
+        print("Не вдалося підключитися до OMDB")
 
 
 

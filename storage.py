@@ -25,7 +25,21 @@ def get_movies(chat_id):
 
 def add_movie(chat_id, imdb_id, title):
     """Додає фільм. Повертає True, якщо додали, і False, якщо він уже був."""
-    # TODO Завдання 7
+    data = load()
+    key = str(chat_id)
+    # перевіряємо чи ІСНУЄ такий КОРИСТУВАЧ в базі даних (чи є такий ключ у словнику)
+    if key not in data:
+        data[key] = []
+    # якщо такий фільм вже є в базі то повертаємо false
+    for i in data[key]:
+        if i["id"] == imdb_id:
+            return False
+
+    # якщо нема:
+    if key in data:
+        data[key].append({"id":imdb_id, "title": title})
+        save(data)
+    return True
 
 
 def remove_movie(chat_id, imdb_id):
