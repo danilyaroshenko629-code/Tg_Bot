@@ -1,4 +1,3 @@
-# Модуль для роботи з файлом watchlist.json. Тут НЕМАЄ нічого про Telegram.
 import os
 import json
 
@@ -6,11 +5,15 @@ import json
 DB_FILE = os.path.join(os.path.dirname(__file__), "watchlist.json")
 
 
+
 def load():
     if not os.path.exists(DB_FILE):
         return {}
-    with open(DB_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(DB_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except json.JSONDecodeError:
+        return {}
 
 
 def save(data):
@@ -21,6 +24,12 @@ def save(data):
 def get_movies(chat_id):
     """Повертає список фільмів користувача: [{"id": ..., "title": ...}, ...]"""
     # TODO Завдання 7 (пам'ятай про str(chat_id)!)
+    key =str(chat_id)
+    data =load()
+    if key not in data:
+        return None
+
+    return data[key]
 
 
 def add_movie(chat_id, imdb_id, title):
@@ -43,5 +52,26 @@ def add_movie(chat_id, imdb_id, title):
 
 
 def remove_movie(chat_id, imdb_id):
+    data = load()
+    key = chat_id
+    movies = data[key]
+    if key not in data:
+        return False
+    else:
+        for movie in movies:
+            if movie["id"] == imdb_id:
+                movies.remove(movie)
+                save(data)
+
+    
+
+    return movies
+
     """Видаляє фільм зі списку."""
     # TODO Завдання 8
+
+
+
+if __name__ == "__main__":
+    print(get_movies("6160126635"))
+    print(remove_movie("6160126635","tt0133093"))

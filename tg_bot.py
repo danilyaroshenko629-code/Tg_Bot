@@ -93,6 +93,7 @@ def save_movie(call):
         data = omdb.get_movie(movie_id)
         print("save_button_movie, data:", data)
         storage.add_movie(call.message.chat.id, movie_id, data["Title"])
+
     except:
         print("Не вдалося підключитися до OMDB")
 
